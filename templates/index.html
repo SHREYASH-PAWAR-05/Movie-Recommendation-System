@@ -1,0 +1,183 @@
+
+<!-- <!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Movie Recommender</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>🎬 Movie Recommendation System</h1>
+
+    <div class="card">
+      <label for="movieInput">Enter your favourite movie</label>
+      <input id="movieInput" type="text" placeholder="e.g. Avatar" />
+      <button id="goBtn">Get Recommendations</button>
+    </div>
+
+    <div id="resultArea" class="card hidden">
+      <h2 id="matchTitle"></h2>
+      <ol id="recList"></ol>
+    </div>
+
+    <div id="errorArea" class="card hidden error"></div>
+  </div>
+
+  <script>
+    const goBtn = document.getElementById('goBtn');
+    const movieInput = document.getElementById('movieInput');
+    const resultArea = document.getElementById('resultArea');
+    const recList = document.getElementById('recList');
+    const matchTitle = document.getElementById('matchTitle');
+    const errorArea = document.getElementById('errorArea');
+
+    goBtn.addEventListener('click', async () => {
+      const movie = movieInput.value.trim();
+      resultArea.classList.add('hidden');
+      errorArea.classList.add('hidden');
+      recList.innerHTML = '';
+      matchTitle.textContent = '';
+
+      if (!movie) {
+        errorArea.textContent = 'Please enter a movie name.';
+        errorArea.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        const res = await fetch('/recommend', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ movie })
+        });
+
+        if (!res.ok) {
+          const err = await res.json();
+          errorArea.textContent = err.error || 'Server error';
+          errorArea.classList.remove('hidden');
+          return;
+        }
+
+        const data = await res.json();
+        matchTitle.textContent = `Movies suggested for you (based on "${data.input_match}")`;
+        data.recommendations.forEach((r) => {
+          const li = document.createElement('li');
+          li.textContent = r.title;
+          recList.appendChild(li);
+        });
+        resultArea.classList.remove('hidden');
+      } catch (e) {
+        errorArea.textContent = 'Network error — is the server running?';
+        errorArea.classList.remove('hidden');
+        console.error(e);
+      }
+    });
+
+    // allow Enter key
+    movieInput.addEventListener('keyup', (e) => {
+      if (e.key === 'Enter') goBtn.click();
+    });
+  </script>
+</body>
+</html>
+
+ -->
+
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Movie Recommender</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+  <header class="navbar">
+    <h2 class="logo">🎬 Recommend<span>It</span></h2>
+  </header>
+
+  <main class="content">
+    <h1 class="title">Find Movies Tailored To You</h1>
+
+    <div class="inputBox">
+      <input id="movieInput" type="text" placeholder="Search a movie e.g. Avatar">
+      <button id="goBtn">Search</button>
+    </div>
+
+    <div id="errorArea" class="message hidden"></div>
+
+    <section id="resultArea" class="cards hidden">
+      <h2 id="matchTitle"></h2>
+      <div id="recGrid" class="card-grid"></div>
+    </section>
+
+  </main>
+
+  <script>
+    const goBtn = document.getElementById('goBtn');
+    const movieInput = document.getElementById('movieInput');
+    const resultArea = document.getElementById('resultArea');
+    const recGrid = document.getElementById('recGrid');
+    const matchTitle = document.getElementById('matchTitle');
+    const errorArea = document.getElementById('errorArea');
+
+    goBtn.addEventListener('click', async () => {
+      const movie = movieInput.value.trim();
+      resultArea.classList.add('hidden');
+      errorArea.classList.add('hidden');
+      recGrid.innerHTML = '';
+      matchTitle.textContent = '';
+
+      if (!movie) {
+        errorArea.textContent = 'Please enter a movie name.';
+        errorArea.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        const res = await fetch('/recommend', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ movie })
+        });
+
+        if (!res.ok) {
+          const err = await res.json();
+          errorArea.textContent = err.error || 'Server error';
+          errorArea.classList.remove('hidden');
+          return;
+        }
+
+        const data = await res.json();
+       matchTitle.textContent = `Movies recommended for you (based on "${data.input_match}")`;
+
+        data.recommendations.forEach((r) => {
+          const card = document.createElement('div');
+          card.className = 'movie-card';
+          card.innerHTML = `
+            <div class="movie-title">${r.title}</div>
+          `;
+          recGrid.appendChild(card);
+        });
+
+        resultArea.classList.remove('hidden');
+      } catch (e) {
+        errorArea.textContent = 'Network error — is the server running?';
+        errorArea.classList.remove('hidden');
+        console.error(e);
+      }
+    });
+
+    movieInput.addEventListener('keyup', (e) => {
+      if (e.key === 'Enter') goBtn.click();
+    });
+  </script>
+
+</body>
+</html>
